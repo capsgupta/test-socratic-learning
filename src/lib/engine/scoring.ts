@@ -65,3 +65,14 @@ export function rankFor(points: number, ranks: Gamification["ranks"]): RankInfo 
     nextLabel: `${next.min - points} points to ${next.name}`,
   };
 }
+
+/**
+ * Per-subject level (1-3), from SPEC §5: raise it after 2 steps in a row with 3 stars,
+ * lower it after 2 steps in a row with 1 star.
+ */
+export function adaptLevel(level: number, recentStars: number[], stars: number): { level: number; recent: number[] } {
+  const recent = [...recentStars, stars].slice(-2);
+  if (recent.length === 2 && recent.every((s) => s === 3)) return { level: Math.min(3, level + 1), recent: [] };
+  if (recent.length === 2 && recent.every((s) => s === 1)) return { level: Math.max(1, level - 1), recent: [] };
+  return { level, recent };
+}

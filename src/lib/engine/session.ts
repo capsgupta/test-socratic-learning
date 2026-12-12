@@ -1,6 +1,6 @@
 import type { Gamification, PublicStep } from "../schema";
 import { award, badgesForLesson, badgesForStep } from "./badges";
-import { scoreStep } from "./scoring";
+import { adaptLevel, scoreStep } from "./scoring";
 
 export type MsgKind = "plain" | "question" | "hint" | "nudge" | "points" | "followup";
 export interface Msg {
@@ -25,6 +25,20 @@ export interface Progress {
   streak: number;
   badges: string[];
   done: string[];
+  /** Per-subject level 1-3 (SPEC §5), passed to the AI tutor. */
+  levels: Record<string, number>;
+  recentStars: Record<string, number[]>;
+}
+
+export const DEFAULT_LEVEL = 2;
+
+/** After a correct, explained step: what the AI tutor should give feedback on. */
+export interface FeedbackRequest {
+  msgId: number;
+  subjectId: string;
+  stepIdx: number;
+  answer: string;
+  why: string;
 }
 
 export interface SessionState {
@@ -43,6 +57,9 @@ export interface SessionState {
   newBadges: string[];
   progress: Progress;
   nextId: number;
+  /** Waiting for the AI tutor to reply. */
+  pending: boolean;
+  feedback: FeedbackRequest | null;
 }
 
 export type Action =
@@ -55,7 +72,11 @@ export type Action =
   | { type: "hint" }
   | { type: "sendWhy" }
   | { type: "next" }
-  | { type: "ask"; text: string }
+  /** ai: the AI tutor will reply (via "tutorReply"); otherwise a fixed reply is used. */
+  | { type: "ask"; text: string; ai?: boolean }
+  | { type: "tutorReply"; text: string }
+  | { type: "replaceMsg"; id: number; text: string }
+  | { type: "feedbackDone" }
   | { type: "home" };
 
 export interface Ctx {
@@ -63,9 +84,9 @@ export interface Ctx {
   rules: Gamification["points"];
 }
 
-export const emptyProgress: Progress = { points: 0, streak: 0, badges: [], done: [] };
+export const emptyProgress: Progress = { points: 0, streak: 0, badges: [], done: [], levels: {}, recentStars: {} };
 
-export function initialState(progress: Progress = emptyProgress): SessionState {
+export function initialState(progress: Partial<Progress> = emptyProgress): SessionState {
   return {
     subjectId: null,
     unit: "",
@@ -80,8 +101,10 @@ export function initialState(progress: Progress = emptyProgress): SessionState {
     results: [],
     lessonPts: 0,
     newBadges: [],
-    progress,
+    progress: { ...emptyProgress, ...progress },
     nextId: 1,
+    pending: false,
+    feedback: null,
   };
 }
 
@@ -114,7 +137,8 @@ function questionMsg(step: PublicStep, i: number, total: number): Omit<Msg, "id"
 
 const freshStep = { picked: null, numVal: "", why: "", hintsUsed: 0, wrongAttempts: 0 };
 
-function finishStep(s: SessionState, step: PublicStep, extra: Omit<Msg, "id">[], ctx: Ctx): SessionState {
+function finishStep(s: SessionState, step: PublicStep, why: string, extra: Omit<Msg, "id">[], ctx: Ctx): SessionState {
+  const subjectId = s.subjectId!;
   const score = scoreStep({ wrongAttempts: s.wrongAttempts, hintsUsed: s.hintsUsed, explained: true }, s.progress.streak, ctx.rules);
   const { all, added } = award(s.progress.badges, badgesForStep({ level: step.level, clean: score.clean, streak: score.streak }));
   const head = score.clean
@@ -122,20 +146,31 @@ function finishStep(s: SessionState, step: PublicStep, extra: Omit<Msg, "id">[],
     : s.hintsUsed > 0
       ? "You got there! Hints are there to help, and they're always OK to use."
       : "You got there by sticking with it!";
-  return {
-    ...s,
-    ...push(s, [
+  const adapted = adaptLevel(s.progress.levels[subjectId] ?? DEFAULT_LEVEL, s.progress.recentStars[subjectId] ?? [], score.stars);
+  const pushed = push(s, [
       ...extra,
       { who: "tutor", kind: "points", label: `+${score.points} points`, text: `${head}\n${score.parts.join(" · ")}` },
       { who: "tutor", kind: "plain", text: step.praise },
       { who: "tutor", kind: "followup", label: "Follow-up", text: step.bridge },
-    ]),
+    ]);
+  const praiseId = pushed.nextId - 2;
+  return {
+    ...s,
+    ...pushed,
+    feedback: { msgId: praiseId, subjectId, stepIdx: s.idx, answer: answerText(s, step), why },
     phase: "reflect",
     why: "",
     results: [...s.results, { level: step.level, title: step.title, stars: score.stars }],
     lessonPts: s.lessonPts + score.points,
     newBadges: [...s.newBadges, ...added],
-    progress: { ...s.progress, points: s.progress.points + score.points, streak: score.streak, badges: all },
+    progress: {
+      ...s.progress,
+      points: s.progress.points + score.points,
+      streak: score.streak,
+      badges: all,
+      levels: { ...s.progress.levels, [subjectId]: adapted.level },
+      recentStars: { ...s.progress.recentStars, [subjectId]: adapted.recent },
+    },
   };
 }
 
@@ -144,7 +179,7 @@ export function reduce(s: SessionState, a: Action, ctx: Ctx): SessionState {
     case "start": {
       const steps = ctx.lessons[a.subjectId];
       if (!steps?.length) return s;
-      const base: SessionState = { ...s, ...freshStep, subjectId: a.subjectId, unit: a.unit, idx: 0, phase: "ask", results: [], lessonPts: 0, newBadges: [], msgs: [] };
+      const base: SessionState = { ...s, ...freshStep, pending: false, feedback: null, subjectId: a.subjectId, unit: a.unit, idx: 0, phase: "ask", results: [], lessonPts: 0, newBadges: [], msgs: [] };
       return {
         ...base,
         ...push(base, [
@@ -172,7 +207,7 @@ export function reduce(s: SessionState, a: Action, ctx: Ctx): SessionState {
       const why = s.why.trim();
       const mine: Omit<Msg, "id"> = { who: "me", kind: "plain", text: answerText(s, step) + (why ? `\nWhy: ${why}` : "") };
       if (a.correct) {
-        if (why) return finishStep(s, step, [mine], ctx);
+        if (why) return finishStep(s, step, why, [mine], ctx);
         return { ...s, ...push(s, [mine, { who: "tutor", kind: "plain", text: step.ask }]), phase: "explain" };
       }
       return {
@@ -202,7 +237,7 @@ export function reduce(s: SessionState, a: Action, ctx: Ctx): SessionState {
       if (!why) {
         return { ...s, ...push(s, [{ who: "tutor", kind: "plain", text: "Try writing even one sentence. There's no wrong way to explain your thinking." }]) };
       }
-      return finishStep(s, step, [{ who: "me", kind: "plain", text: why }], ctx);
+      return finishStep(s, step, why, [{ who: "me", kind: "plain", text: why }], ctx);
     }
     case "next": {
       if (s.phase !== "reflect" || !s.subjectId) return s;
@@ -217,7 +252,8 @@ export function reduce(s: SessionState, a: Action, ctx: Ctx): SessionState {
     }
     case "ask": {
       const text = a.text.trim();
-      if (!text) return s;
+      if (!text || s.pending) return s;
+      if (a.ai) return { ...s, ...push(s, [{ who: "me", kind: "plain", text }]), pending: true };
       return {
         ...s,
         ...push(s, [
@@ -230,6 +266,12 @@ export function reduce(s: SessionState, a: Action, ctx: Ctx): SessionState {
         ]),
       };
     }
+    case "tutorReply":
+      return { ...s, ...push(s, [{ who: "tutor", kind: "plain", text: a.text }]), pending: false };
+    case "replaceMsg":
+      return { ...s, msgs: s.msgs.map((m) => (m.id === a.id ? { ...m, text: a.text } : m)) };
+    case "feedbackDone":
+      return { ...s, feedback: null };
     case "home":
       return { ...initialState(s.progress), nextId: s.nextId };
   }

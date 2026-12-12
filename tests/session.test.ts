@@ -85,3 +85,28 @@ describe("answer protection", () => {
     for (const steps of Object.values(lessons)) for (const st of steps) expect(st).not.toHaveProperty("answer");
   });
 });
+
+describe("AI hooks in the session", () => {
+  it("asks for feedback on the praise message after a correct, explained answer", () => {
+    let s = run(initialState(), { type: "start", subjectId: "math", unit: "x" });
+    s = enterRight(s);
+    s = run(s, { type: "setWhy", value: "quarters" }, { type: "submit", correct: true });
+    const praise = s.msgs.find((m) => m.id === s.feedback!.msgId)!;
+    expect(praise.text).toBe(lessons.math[0].praise);
+    expect(s.feedback).toMatchObject({ subjectId: "math", stepIdx: 0, answer: "1/4", why: "quarters" });
+    s = run(s, { type: "replaceMsg", id: praise.id, text: "AI feedback" }, { type: "feedbackDone" });
+    expect(s.msgs.find((m) => m.id === praise.id)!.text).toBe("AI feedback");
+    expect(s.feedback).toBeNull();
+  });
+
+  it("an AI question waits for the tutor's reply", () => {
+    let s = run(initialState(), { type: "ask", text: "why?", ai: true });
+    expect(s.pending).toBe(true);
+    expect(s.msgs.map((m) => m.who)).toEqual(["me"]);
+    s = run(s, { type: "ask", text: "again", ai: true });
+    expect(s.msgs).toHaveLength(1);
+    s = run(s, { type: "tutorReply", text: "What do you know so far?" });
+    expect(s.pending).toBe(false);
+    expect(s.msgs.map((m) => m.who)).toEqual(["me", "tutor"]);
+  });
+});

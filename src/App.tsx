@@ -1,11 +1,18 @@
-import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, type FormEvent } from "react";
+import Anthropic from "@anthropic-ai/sdk";
+import { AiSettingsDialog } from "./components/AiSettingsDialog";
 import { Sidebar } from "./components/Sidebar";
 import { Flame, Send, Star } from "./components/icons";
-import { curriculum, gamification, lessons, subjects } from "./lib/data";
+import { SYSTEM_TEMPLATE, underRateLimit } from "./lib/ai/browser";
+import { pickMode } from "./lib/ai/prompt";
+import { loadAiSettings, saveAiSettings, type AiSettings } from "./lib/ai/settings";
+import { chatReply, explanationFeedback, makeClient, type TutorContext } from "./lib/ai/tutor";
+import { curriculum, gamification, lessons, subjects, upcoming } from "./lib/data";
 import { checkAnswer } from "./lib/engine/answer";
 import {
   currentStep,
   currentSteps,
+  DEFAULT_LEVEL,
   emptyProgress,
   initialState,
   reduce,
@@ -29,6 +36,22 @@ function loadProgress(): Progress {
   } catch {
     return emptyProgress;
   }
+}
+
+function friendlyError(err: unknown): string {
+  if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+    return "My AI connection isn't working because the API key was turned down. A grown-up can fix it in AI settings. Meanwhile, what do you already know about your question?";
+  }
+  if (err instanceof Anthropic.RateLimitError) {
+    return "I'm getting a lot of questions right now. Give me a minute. While you wait, what's one thing you already know about it?";
+  }
+  return "I couldn't think of an answer just now. While we wait, tell me one thing you're sure of about your question, and one thing that's confusing you.";
+}
+
+function nextTestFor(subject: Subject | null): string {
+  if (!subject) return "none";
+  const t = upcoming(new Date(), 50).find((u) => u.label.startsWith(`${subject.short} `));
+  return t ? `${t.label} on ${t.date}` : "none";
 }
 
 function reducer(s: SessionState, a: Action) {
@@ -60,6 +83,10 @@ export default function App() {
   const [pop, setPop] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const prevPoints = useRef(s.progress.points);
+  const [ai, setAi] = useState<AiSettings>(loadAiSettings);
+  const [aiOpen, setAiOpen] = useState(false);
+  const client = useMemo(() => (ai.apiKey ? makeClient(ai.apiKey) : null), [ai.apiKey]);
+  const handledFeedback = useRef(new Set<number>());
 
   const steps = currentSteps(s, ctx);
   const step = currentStep(s, ctx);
@@ -80,6 +107,41 @@ export default function App() {
     endRef.current?.scrollIntoView?.({ block: "end", behavior: "smooth" });
   }, [s.msgs.length, s.phase]);
 
+  function tutorContext(state: SessionState): TutorContext {
+    const sub = subjects.find((x) => x.id === state.subjectId) ?? null;
+    const open = state.phase === "ask" ? (currentStep(state, ctx) ?? null) : null;
+    return {
+      subject: sub,
+      level: sub ? (state.progress.levels[sub.id] ?? DEFAULT_LEVEL) : DEFAULT_LEVEL,
+      nextTest: nextTestFor(sub),
+      openStep: open,
+      hintsGiven: state.hintsUsed,
+    };
+  }
+
+  // After a correct, explained answer: swap the authored praise for AI feedback on the explanation.
+  useEffect(() => {
+    const fb = s.feedback;
+    if (!fb || handledFeedback.current.has(fb.msgId)) return;
+    handledFeedback.current.add(fb.msgId);
+    const stepForFb = lessons[fb.subjectId]?.[fb.stepIdx];
+    if (!client || !stepForFb) {
+      dispatch({ type: "feedbackDone" });
+      return;
+    }
+    const tctx = tutorContext(s);
+    explanationFeedback(client, ai.model, SYSTEM_TEMPLATE, tctx, stepForFb, fb.answer, fb.why)
+      .then((text) => {
+        if (text) dispatch({ type: "replaceMsg", id: fb.msgId, text });
+      })
+      .catch(() => {
+        /* keep the authored praise */
+      })
+      .finally(() => dispatch({ type: "feedbackDone" }));
+    // Runs once per feedback request; the other values are read at that moment on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.feedback]);
+
   const start = (sub: Subject) => dispatch({ type: "start", subjectId: sub.id, unit: sub.unit });
 
   async function check() {
@@ -93,11 +155,36 @@ export default function App() {
     }
   }
 
-  function sendAsk(e: FormEvent) {
+  async function sendAsk(e: FormEvent) {
     e.preventDefault();
-    if (!askVal.trim()) return;
-    dispatch({ type: "ask", text: askVal });
+    const text = askVal.trim();
+    if (!text || s.pending) return;
     setAskVal("");
+    if (!client) {
+      dispatch({ type: "ask", text });
+      return;
+    }
+    dispatch({ type: "ask", text, ai: true });
+    if (!underRateLimit()) {
+      dispatch({ type: "tutorReply", text: "Let's slow down a little. Take a minute to think about it, then ask me again." });
+      return;
+    }
+    const turns = [...s.msgs.map((m) => ({ who: m.who, text: m.label ? `${m.label}: ${m.text}` : m.text })), { who: "me" as const, text }];
+    try {
+      const tctx = tutorContext(s);
+      const reply = await chatReply(client, ai.model, SYSTEM_TEMPLATE, tctx, tctx.openStep ? "tutor" : pickMode(text), turns);
+      dispatch({
+        type: "tutorReply",
+        text: reply ?? "Let's keep our chat on schoolwork. What are you working on right now?",
+      });
+    } catch (err) {
+      dispatch({ type: "tutorReply", text: friendlyError(err) });
+    }
+  }
+
+  function saveAi(next: AiSettings) {
+    saveAiSettings(next);
+    setAi(next);
   }
 
   const hintsLeft = step ? step.hints.length - s.hintsUsed : 0;
@@ -143,6 +230,10 @@ export default function App() {
               </div>
             )}
             <div className="chips">
+              <button className={`ai-button ${client ? "on" : ""}`} onClick={() => setAiOpen(true)} aria-haspopup="dialog">
+                <span className="dot" aria-hidden="true" />
+                AI tutor: {client ? "on" : "off"}
+              </button>
               <span className={`chip chip-points ${pop ? "pop" : ""}`} data-testid="points">
                 <Star />
                 {s.progress.points} pts
@@ -197,6 +288,16 @@ export default function App() {
                 <Bubble key={m.id} m={m} />
               ))}
             </div>
+            {s.pending && (
+              <div className="msg tutor">
+                <span className="avatar" aria-hidden="true">
+                  P
+                </span>
+                <div className="bubble">
+                  <span className="text typing">Ponder is thinking…</span>
+                </div>
+              </div>
+            )}
 
             {s.phase === "ask" && step && (
               <div className="card" key={`card-${s.subjectId}-${s.idx}`}>
@@ -355,13 +456,23 @@ export default function App() {
               value={askVal}
               onChange={(e) => setAskVal(e.target.value)}
             />
-            <button type="submit" className="send" aria-label="Send">
+            <button type="submit" className="send" aria-label="Send" disabled={s.pending}>
               <Send />
             </button>
           </form>
           <span className="ask-note">Don't share personal information like your address or phone number.</span>
+          {!client && (
+            <span className="ai-tip">
+              The AI tutor is off, so free questions get a simple reply.{" "}
+              <button type="button" onClick={() => setAiOpen(true)}>
+                A grown-up can turn it on
+              </button>
+              .
+            </span>
+          )}
         </div>
       </main>
+      <AiSettingsDialog open={aiOpen} settings={ai} onSave={saveAi} onClose={() => setAiOpen(false)} />
     </div>
   );
 }
