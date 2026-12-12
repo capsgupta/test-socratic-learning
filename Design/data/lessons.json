@@ -1,0 +1,327 @@
+{
+  "_note": "Hand-authored starter lessons from the prototype. Each step: level 1-3, kind choice|number, answer is SERVER-ONLY (never send to the client before the student is correct). hints are ordered smallest first.",
+  "lessons": {
+    "math": [
+      {
+        "level": 1,
+        "title": "Percent as a fraction",
+        "kind": "choice",
+        "q": "Warm-up. Percent means \"out of 100\", so 25% is 25 out of 100. What fraction is that the same as?",
+        "choices": [
+          "1/2",
+          "1/4",
+          "1/5",
+          "1/25"
+        ],
+        "answer": "1/4",
+        "nudge": "Not quite. Think about money: how many quarters make a dollar?",
+        "hints": [
+          "Write it as a fraction first: 25/100.",
+          "What number divides evenly into both 25 and 100?",
+          "Divide the top and the bottom by 25. What's left?"
+        ],
+        "ask": "Nice! How did you figure that out? Tell me in your own words.",
+        "praise": "That's the key idea: a percent is just a fraction out of 100.",
+        "bridge": "Follow-up: if 25% is the same as 1/4, how could that help you find 25% of a number without a calculator? Keep that in mind for the next one."
+      },
+      {
+        "level": 1,
+        "title": "Percent of a number",
+        "kind": "number",
+        "prefix": "$",
+        "suffix": "",
+        "q": "A jacket costs $40 and it's 25% off. How many dollars do you save?",
+        "answer": 10,
+        "nudge": "Check that. Should your savings be more or less than half of $40?",
+        "hints": [
+          "You just found that 25% is 1/4. So the discount is 1/4 of $40.",
+          "Split $40 into 4 equal parts. How big is one part?",
+          "What is 40 ÷ 4?"
+        ],
+        "ask": "Right! Walk me through your steps.",
+        "praise": "Using the fraction made that quick.",
+        "bridge": "Now let's flip it. What if you know the part and the whole, but not the percent?"
+      },
+      {
+        "level": 2,
+        "title": "Setting up a proportion",
+        "kind": "number",
+        "prefix": "",
+        "suffix": "%",
+        "q": "30 out of 120 students chose pizza for lunch. What percent is that?\nTry setting it up as a proportion: 30/120 = x/100.",
+        "answer": 25,
+        "nudge": "Not yet. Is 30 a big or a small part of 120? How many 30s fit into 120?",
+        "hints": [
+          "Can you simplify 30/120 first? Look for a number that divides both.",
+          "30/120 simplifies to 1/4. What number over 100 equals 1/4?",
+          "If 1/4 = x/100, multiply both sides by 100."
+        ],
+        "ask": "Yes! How did you set up and solve the proportion?",
+        "praise": "Part over whole equals percent over 100. That's this whole unit in one line.",
+        "bridge": "The last one is a test-style problem with an extra step. Ready?"
+      },
+      {
+        "level": 3,
+        "title": "Percent change",
+        "kind": "number",
+        "prefix": "",
+        "suffix": "%",
+        "q": "A video game was $60. Now it costs $45. What percent discount is that?",
+        "answer": 25,
+        "nudge": "Careful: a percent change compares the CHANGE to the ORIGINAL price. What's the change?",
+        "hints": [
+          "First: how many dollars cheaper is the game?",
+          "It's $15 cheaper. Compare that to the original price: 15/60 = x/100.",
+          "Simplify 15/60. Have you seen that fraction before today?"
+        ],
+        "ask": "Exactly. Why do we divide by $60 and not by $45?",
+        "praise": "Comparing the change to the original is what trips most people up on tests, and you got it.",
+        "bridge": "That's the big idea of the unit. Let's look at your results."
+      }
+    ],
+    "science": [
+      {
+        "level": 1,
+        "title": "Where plant mass comes from",
+        "kind": "choice",
+        "q": "A huge oak tree grows from a tiny acorn. Where do you think most of the tree's mass (its weight) comes from?",
+        "choices": [
+          "The soil",
+          "Water",
+          "The air (carbon dioxide)",
+          "Sunlight"
+        ],
+        "answer": "The air (carbon dioxide)",
+        "nudge": "Interesting guess! A clue to test it: when a tree grows in a pot, the soil in the pot barely gets lighter. What does that tell you?",
+        "hints": [
+          "Sunlight is energy, not matter, so it can't add weight.",
+          "Wood is mostly made of carbon. Which choice contains carbon?",
+          "Carbon dioxide is CO₂. Where would a plant find it?"
+        ],
+        "ask": "Most adults get that one wrong! What made you pick it?",
+        "praise": "Plants build their bodies out of carbon they pull from the air during photosynthesis.",
+        "bridge": "Follow-up: if a plant takes carbon dioxide in, what do you think it gives back out?"
+      },
+      {
+        "level": 2,
+        "title": "Inputs and outputs",
+        "kind": "choice",
+        "q": "In photosynthesis, a plant uses carbon dioxide, water and light energy to make sugar (glucose). What gas does it release?",
+        "choices": [
+          "Oxygen",
+          "Carbon dioxide",
+          "Nitrogen",
+          "Hydrogen"
+        ],
+        "answer": "Oxygen",
+        "nudge": "Think about atoms. CO₂ and H₂O go in. Sugar uses carbon, hydrogen and some oxygen. What could be left over?",
+        "hints": [
+          "What gas do animals, including you, need to breathe in?",
+          "In an ecosystem, one living thing's waste gas is another's need.",
+          "It's the gas that makes up about 21% of air."
+        ],
+        "ask": "Correct. How does that connect to the animals in a food web?",
+        "praise": "Photosynthesis is where the energy and oxygen in an ecosystem start.",
+        "bridge": "Harder one next. Remember: plants also do cellular respiration, day and night."
+      },
+      {
+        "level": 3,
+        "title": "Plant in the dark",
+        "kind": "choice",
+        "q": "A plant is sealed in a clear jar and kept in total darkness for 3 days. What happens to the oxygen in the jar?",
+        "choices": [
+          "It goes up",
+          "It goes down",
+          "It stays the same"
+        ],
+        "answer": "It goes down",
+        "nudge": "What does a plant need to do photosynthesis? Does it have that in the dark?",
+        "hints": [
+          "Without light, can photosynthesis happen?",
+          "Cellular respiration keeps going in the dark. What gas does respiration use?",
+          "Respiration uses oxygen and releases carbon dioxide."
+        ],
+        "ask": "Yes! Try it as claim, evidence, reasoning: why does the oxygen go down?",
+        "praise": "That's the claim-evidence-reasoning thinking your science class asks for.",
+        "bridge": "Let's look at your results."
+      }
+    ],
+    "history": [
+      {
+        "level": 1,
+        "title": "Connecting north and south",
+        "kind": "choice",
+        "q": "Imagine you rule all of China. The north grows wheat, the south grows rice, and there are no trucks or trains. Which project would best help move food between them?",
+        "choices": [
+          "A giant canal",
+          "A taller Great Wall",
+          "A new palace",
+          "More horses"
+        ],
+        "answer": "A giant canal",
+        "nudge": "Think about heavy grain. Is it easier to pull a full cart over hills, or float it on a boat?",
+        "hints": [
+          "China's big rivers mostly run east to west, but food needed to go north and south.",
+          "Boats can carry far more weight than carts.",
+          "What could link two rivers together?"
+        ],
+        "ask": "That's the Grand Canal, finished under the Sui dynasty! Why do you think it mattered so much?",
+        "praise": "Linking north and south helped trade grow and helped one government hold the country together.",
+        "bridge": "Holding a huge country together also takes good officials. How should an emperor choose them?"
+      },
+      {
+        "level": 2,
+        "title": "Civil service exams",
+        "kind": "choice",
+        "q": "In the Tang and Song dynasties, many officials had to pass hard exams. Why might an emperor choose officials this way instead of by family?",
+        "choices": [
+          "To pick people for their skill and knowledge",
+          "So rich families kept all the power",
+          "Because the exams were quick and easy",
+          "So officials never had to read"
+        ],
+        "answer": "To pick people for their skill and knowledge",
+        "nudge": "What did the exams test? Would an emperor want officials who know things, or just ones with famous parents?",
+        "hints": [
+          "The exams tested Confucian writings and ideas about government.",
+          "If any talented person could pass, who would fill the government?",
+          "This is called a merit system. What does \"merit\" mean?"
+        ],
+        "ask": "Yes. Can you think of a job today where people take a test to get hired?",
+        "praise": "That's the civil service exam system, one of the big ideas in the China unit.",
+        "bridge": "Last one: Song China invented a lot. Which invention changed how ideas spread?"
+      },
+      {
+        "level": 3,
+        "title": "Inventions and ideas",
+        "kind": "choice",
+        "q": "Which Song dynasty invention did the most to help ideas and books reach more people?",
+        "choices": [
+          "Movable type printing",
+          "Gunpowder",
+          "The magnetic compass",
+          "Paper money"
+        ],
+        "answer": "Movable type printing",
+        "nudge": "All of those were important! Which one is about making copies of writing?",
+        "hints": [
+          "Before printing, every book had to be copied by hand.",
+          "Which invention moves words, not armies, ships or money?",
+          "Bi Sheng made separate clay characters that could be rearranged."
+        ],
+        "ask": "Correct. Why would cheaper books change a society?",
+        "praise": "Cheaper books meant more people could study, including for those civil service exams. See how the ideas connect?",
+        "bridge": "Let's look at your results. Your China quiz is Jan 15."
+      }
+    ],
+    "ela": [
+      {
+        "level": 1,
+        "title": "Fact or claim",
+        "kind": "choice",
+        "q": "In an argument, a claim is something people could disagree about. Which sentence is a claim?",
+        "choices": [
+          "The Outsiders is set in Oklahoma.",
+          "The Outsiders has twelve chapters.",
+          "Ponyboy changes more than any other character in The Outsiders."
+        ],
+        "answer": "Ponyboy changes more than any other character in The Outsiders.",
+        "nudge": "Ask yourself: could two readers argue about this, or could you just look it up?",
+        "hints": [
+          "A fact can be checked. A claim has to be proven with evidence.",
+          "Two of these you could check by opening the book.",
+          "Which one would you need to explain and defend?"
+        ],
+        "ask": "Exactly. In your own words, what's the difference between a fact and a claim?",
+        "praise": "Strong essays start with a claim worth arguing about.",
+        "bridge": "A claim needs evidence. Let's practice choosing strong evidence."
+      },
+      {
+        "level": 2,
+        "title": "Strong evidence",
+        "kind": "choice",
+        "q": "Claim: \"School should start later for middle schoolers.\" Which is the strongest evidence?",
+        "choices": [
+          "I'm always tired in first period.",
+          "A lot of kids say they feel sleepy.",
+          "Sleep research finds teens tend to fall asleep later and need 8 to 10 hours of sleep."
+        ],
+        "answer": "Sleep research finds teens tend to fall asleep later and need 8 to 10 hours of sleep.",
+        "nudge": "Which one would convince someone who doesn't already agree with you?",
+        "hints": [
+          "Is one person's feeling enough to prove something about everyone?",
+          "Strong evidence often comes from research, data or a text.",
+          "Which choice could you cite a source for?"
+        ],
+        "ask": "Yes. Why is that stronger than the other two?",
+        "praise": "Specific evidence from a source beats a personal opinion.",
+        "bridge": "Evidence alone isn't enough. You have to explain how it proves the claim. That's reasoning."
+      },
+      {
+        "level": 3,
+        "title": "Reasoning",
+        "kind": "choice",
+        "q": "Which sentence best explains how the sleep evidence supports the claim?",
+        "choices": [
+          "Sleep is important.",
+          "If teens fall asleep later but still need 8 to 10 hours, an early start cuts their sleep short, so a later start would help them learn.",
+          "Many schools start at 8:00."
+        ],
+        "answer": "If teens fall asleep later but still need 8 to 10 hours, an early start cuts their sleep short, so a later start would help them learn.",
+        "nudge": "Good reasoning links the evidence back to the claim with words like \"so\" or \"because\". Which choice does that?",
+        "hints": [
+          "Reasoning answers the question: so what?",
+          "Look for the choice that mentions the sleep facts AND school start times.",
+          "Which sentence has a \"so\" chain in it?"
+        ],
+        "ask": "Now try it yourself: write one reasoning sentence for a different claim.",
+        "praise": "That's claim, evidence, reasoning. And you wrote it, not me.",
+        "bridge": "Let's look at your results."
+      }
+    ],
+    "speech": [
+      {
+        "level": 1,
+        "title": "Starting a rebuttal",
+        "kind": "choice",
+        "q": "Your opponent says: \"Homework should be banned because it stresses students out.\" What should a strong rebuttal do first?",
+        "choices": [
+          "Say their idea is silly",
+          "Restate their point fairly",
+          "Change the subject to a stronger topic"
+        ],
+        "answer": "Restate their point fairly",
+        "nudge": "Imagine you're the judge. Which choice shows you actually listened?",
+        "hints": [
+          "Judges reward respect and clear thinking.",
+          "If you get their point wrong, your rebuttal misses the target.",
+          "Try starting with: \"My opponent argues that…\""
+        ],
+        "ask": "Right. Why does restating their point help you win?",
+        "praise": "Showing you understand the other side makes your answer more convincing.",
+        "bridge": "Next, let's find the weak spot in their argument."
+      },
+      {
+        "level": 2,
+        "title": "Finding the gap",
+        "kind": "choice",
+        "q": "Which question best exposes a gap in their argument?",
+        "choices": [
+          "Do you even like school?",
+          "Is homework the main cause of stress, or could other things cause it too?",
+          "Why are you talking so fast?"
+        ],
+        "answer": "Is homework the main cause of stress, or could other things cause it too?",
+        "nudge": "A good question tests the reasoning, not the person. Which choice does that?",
+        "hints": [
+          "Their argument goes: homework, then stress, then ban it. Which link is weakest?",
+          "Could something else also cause stress?",
+          "Look for the question about cause."
+        ],
+        "ask": "Great. How would you answer that question if you were on their side?",
+        "praise": "Thinking from both sides is how you prepare for a debate, or a mock trial.",
+        "bridge": "Let's look at your results."
+      }
+    ]
+  }
+}

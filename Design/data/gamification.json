@@ -1,0 +1,63 @@
+{
+  "points": {
+    "correct": 10,
+    "firstTry": 5,
+    "noHints": 5,
+    "explained": 5,
+    "streakBonusEvery": 3,
+    "streakBonus": 10
+  },
+  "streakRule": "A step counts toward the streak only if it was correct on the first try with zero hints. A wrong answer or a hint resets it to 0.",
+  "stars": "stars = max(1, 3 - hintsUsed - (wrongAttempts > 0 ? 1 : 0))",
+  "ranks": [
+    {
+      "min": 0,
+      "name": "Curious Mind"
+    },
+    {
+      "min": 50,
+      "name": "Explorer"
+    },
+    {
+      "min": 120,
+      "name": "Thinker"
+    },
+    {
+      "min": 200,
+      "name": "Scholar"
+    },
+    {
+      "min": 300,
+      "name": "Philosopher"
+    }
+  ],
+  "badges": [
+    {
+      "id": "first",
+      "name": "First Lesson",
+      "why": "finished a whole lesson"
+    },
+    {
+      "id": "nohint",
+      "name": "No-Hint Hero",
+      "why": "solved a Level 3 question on the first try with no hints"
+    },
+    {
+      "id": "streak",
+      "name": "Hot Streak",
+      "why": "3 in a row with no hints"
+    },
+    {
+      "id": "allround",
+      "name": "All-Rounder",
+      "why": "finished lessons in 3 different subjects"
+    }
+  ],
+  "badgeRules": {
+    "first": "Finish any lesson",
+    "nohint": "Correct on a Level 3 step with 0 wrong attempts and 0 hints",
+    "streak": "Streak reaches 3",
+    "allround": "Finished lessons in 3 different subjects"
+  },
+  "tone": "Hints never cost points; they only forfeit the no-hint bonus. Always tell students hints are OK."
+}

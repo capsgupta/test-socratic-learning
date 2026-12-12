@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ponder tutor – prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F5F58}a:hover{color:#0A4540}
+button{font-family:inherit}
+textarea,input{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 980px; background: #F4F7FB; color: #1B2433; font-family: 'Lexend', system-ui, sans-serif; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 1 1 280px; max-width: 320px; min-width: 260px; background: #FFFFFF; border-right: 1px solid #DCE3EE; padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<button onClick="{{goHome}}" style="display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: #1B2433">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="32" rx="10" fill="#0F766E"></rect><path d="M12 34 L12 39 L19 34 Z" fill="#0F766E"></path><path d="M15.5 14.5a4.5 4.5 0 1 1 6.3 4.1c-1.2.6-1.8 1.4-1.8 2.6v.8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path><circle cx="20" cy="26.5" r="1.7" fill="#FFFFFF"></circle></svg>
+<span style="display: flex; flex-direction: column"><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.3px">Ponder</span><span style="font-size: 13px; color: #4A5568">Think it through, together</span></span>
+</button>
+
+<nav aria-label="Subjects" style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #4A5568; padding: 0 8px 6px">Your 7th grade classes</div>
+<sc-for list="{{subjects}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.start}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 10px; border-radius: 12px; border: 1px solid {{s.navBorder}}; background: {{s.navBg}}; cursor: pointer; text-align: left; color: #1B2433">
+<span style="width: 36px; height: 36px; border-radius: 10px; background: {{s.color}}; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{s.initial}}</span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{s.short}}</span><span style="font-size: 13px; color: #4A5568">{{s.unit}}</span></span>
+</button>
+</sc-for>
+</nav>
+
+<section aria-label="Your points" style="background: #1B2433; color: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #C9D3E1">Your rank</span>
+<span style="font-size: 13px; font-weight: 600; color: #F5C84C">{{points}} pts</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" fill="#F5C84C"></path></svg>
+<span style="font-size: 18px; font-weight: 700">{{rankName}}</span>
+</div>
+<div role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{rankPct}}" style="height: 10px; border-radius: 5px; background: #3B4658; overflow: hidden"><div style="height: 10px; border-radius: 5px; background: #F5C84C; width: {{rankPct}}%"></div></div>
+<span style="font-size: 13px; color: #C9D3E1">{{rankNext}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{badges}}" as="b" hint-placeholder-count="0">
+<span style="padding: 4px 10px; border-radius: 999px; background: #2E3A4F; border: 1px solid #F5C84C; font-size: 12px; font-weight: 600; color: #FFE9A8">{{b.name}}</span>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Coming up" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #4A5568; padding: 0 8px">Coming up</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 0 8px">
+<div style="display: flex; gap: 12px; align-items: baseline"><span style="font-size: 13px; font-weight: 600; color: #A3470A; width: 52px; flex: none">Jan 15</span><span style="font-size: 14px">History quiz: China</span></div>
+<div style="display: flex; gap: 12px; align-items: baseline"><span style="font-size: 13px; font-weight: 600; color: #A3470A; width: 52px; flex: none">Jan 29</span><span style="font-size: 14px">History test: China (packet due)</span></div>
+<div style="display: flex; gap: 12px; align-items: baseline"><span style="font-size: 13px; font-weight: 600; color: #2457C5; width: 52px; flex: none">Jan</span><span style="font-size: 14px">Math: Circles &amp; Probability starts</span></div>
+<div style="display: flex; gap: 12px; align-items: baseline"><span style="font-size: 13px; font-weight: 600; color: #A3470A; width: 52px; flex: none">Feb 12</span><span style="font-size: 14px">History quiz: Early Japan</span></div>
+</div>
+</section>
+
+<div style="margin-top: auto; background: #F4F7FB; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.5; color: #3B4658">Ponder is a coach, not a ghostwriter. It never writes your essays or hands over answers, so your work stays your own.</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="background: #FFFFFF; border-bottom: 1px solid #DCE3EE; padding: 16px 32px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #4A5568">{{headerKicker}}</span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">{{headerTitle}}</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<sc-if value="{{inLesson}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px" aria-label="Lesson progress">
+<span style="font-size: 13px; color: #4A5568">Level</span>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+<span style="min-width: 32px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: {{d.bg}}; color: {{d.fg}}; border: 1px solid {{d.border}}">{{d.label}}</span>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #FFF4CC; border: 1px solid #E8C547; font-size: 14px; font-weight: 700; color: #5C4300"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" fill="#C99A06"></path></svg>{{points}} pts</span>
+<span style="display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #FDEBE3; border: 1px solid #F2B28F; font-size: 14px; font-weight: 700; color: #7A3407"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5.3 1.8 1.2 2.8 2.3 3.2C11 8.5 11.3 5 12 2z" fill="#D9601A"></path></svg>Streak {{streak}}</span>
+</div>
+</div>
+</header>
+<div style="text-align: center; font-size: 13px; color: #4A5568; padding: 8px 16px; border-bottom: 1px solid #E6EBF2">Ponder can make mistakes. If something seems off, check with your teacher.</div>
+
+<div style="flex: 1; padding: 28px 32px 16px; display: flex; flex-direction: column; align-items: center">
+<div style="width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{showWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #0F766E; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">P</span>
+<div style="background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 4px 18px 18px 18px; padding: 18px 22px; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0">Hi! I'm Ponder, your study buddy for 7th grade. I won't just tell you answers. We'll figure things out together:</p>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px">
+<li>I'll ask you one question.</li>
+<li>You explain your thinking.</li>
+<li>I'll ask a follow-up question.</li>
+<li>If you're stuck, I'll give you a hint, one small step at a time.</li>
+<li>We'll gradually move to harder problems, like the ones on your tests.</li>
+</ol>
+<p style="margin: 0">You earn points for every answer: 10 for getting it right, +5 for getting it on your first try, +5 for not needing a hint, and +5 for explaining your thinking. Get 3 in a row with no hints for a streak bonus, and climb the ranks from Curious Mind to Philosopher.</p>
+<p style="margin: 0; font-weight: 600">What are we working on today?</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-left: 54px">
+<sc-for list="{{subjects}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.start}}" style="min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid {{s.color}}; background: #FFFFFF; color: {{s.color}}; font-size: 15px; font-weight: 600; cursor: pointer">{{s.short}}: {{s.unit}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; gap: 14px; align-items: flex-start; justify-content: {{m.justify}}">
+<sc-if value="{{m.isTutor}}" hint-placeholder-val="{{ true }}">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #0F766E; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">P</span>
+</sc-if>
+<div style="max-width: 620px; padding: 14px 20px; border-radius: {{m.radius}}; background: {{m.bg}}; color: {{m.fg}}; border: 1px solid {{m.border}}; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{m.hasLabel}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: {{m.labelColor}}">{{m.label}}</span>
+</sc-if>
+<span style="white-space: pre-line">{{m.text}}</span>
+</div>
+</div>
+</sc-for>
+
+<sc-if value="{{showCard}}" hint-placeholder-val="{{ false }}">
+<div style="margin-left: 54px; background: #FFFFFF; border: 1px solid #C9D3E1; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 2px 10px rgba(27,36,51,0.06)">
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 15px; font-weight: 700">Your answer</span>
+<span style="font-size: 13px; color: #4A5568">{{hintsLeftText}}</span>
+</div>
+<sc-if value="{{isChoice}}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" aria-label="Choices" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{choices}}" as="c" hint-placeholder-count="4">
+<button role="radio" aria-checked="{{c.checked}}" onClick="{{c.pick}}" style="display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid {{c.border}}; background: {{c.bg}}; text-align: left; font-size: 16px; color: #1B2433; cursor: pointer">
+<span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{c.ring}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: none"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{c.dot}}"></span></span>
+<span><b>{{c.letter}}.</b> {{c.text}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isNumber}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="num-answer" style="font-size: 14px; color: #3B4658">Type a number</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 20px; font-weight: 600; color: #3B4658">{{prefix}}</span>
+<input id="num-answer" type="text" inputmode="decimal" value="{{numVal}}" onChange="{{onNum}}" placeholder="?" style="width: 140px; height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1.5px solid #9AA8BC; font-size: 20px; color: #1B2433">
+<span style="font-size: 20px; font-weight: 600; color: #3B4658">{{suffix}}</span>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="why" style="font-size: 15px; font-weight: 700">Why do you think so?</label>
+<textarea id="why" value="{{why}}" onChange="{{onWhy}}" rows="3" placeholder="Explain your thinking in your own words…" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #9AA8BC; font-size: 15px; line-height: 1.5; color: #1B2433; resize: vertical"></textarea>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{check}}" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Check my answer</button>
+<button onClick="{{hint}}" disabled="{{noHints}}" style="min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1.5px solid #B7791F; background: #FFF8EB; color: #7A4B0C; font-size: 16px; font-weight: 600; cursor: pointer">I'm stuck, give me a hint</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showExplain}}" hint-placeholder-val="{{ false }}">
+<div style="margin-left: 54px; background: #FFFFFF; border: 1px solid #C9D3E1; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<label for="why2" style="font-size: 15px; font-weight: 700">Explain your thinking</label>
+<textarea id="why2" value="{{why}}" onChange="{{onWhy}}" rows="3" placeholder="How did you figure it out?" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #9AA8BC; font-size: 15px; line-height: 1.5; color: #1B2433; resize: vertical"></textarea>
+<div><button onClick="{{sendWhy}}" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Send my thinking</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{showNext}}" hint-placeholder-val="{{ false }}">
+<div style="margin-left: 54px; display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{next}}" style="min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">{{nextLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{showResults}}" hint-placeholder-val="{{ false }}">
+<div style="margin-left: 54px; background: #FFFFFF; border: 1px solid #C9D3E1; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 20px">Session results</h2>
+<span style="font-size: 15px; font-weight: 600; color: #0F5F58">{{starTotal}} · +{{lessonPts}} points</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: 10px; background: #F4F7FB">
+<span style="font-size: 15px">Level {{r.level}}: {{r.title}}</span>
+<span aria-label="{{r.aria}}" style="font-size: 17px; letter-spacing: 2px; color: #B7791F">{{r.stars}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{hasNewBadges}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #FFF8E1; border: 1px solid #E8C547">
+<span style="font-size: 14px; font-weight: 700; color: #5C4300">New badges:</span>
+<sc-for list="{{newBadges}}" as="b" hint-placeholder-count="1">
+<span style="padding: 4px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C99A06; font-size: 13px; font-weight: 600; color: #5C4300">{{b.name}}: {{b.why}}</span>
+</sc-for>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4658">{{reviewText}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{restart}}" style="min-height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Practice again</button>
+<button onClick="{{goHome}}" style="min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1.5px solid #9AA8BC; background: #FFFFFF; color: #1B2433; font-size: 15px; font-weight: 600; cursor: pointer">Pick another subject</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+
+<div style="background: #FFFFFF; border-top: 1px solid #DCE3EE; padding: 14px 32px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="width: 100%; max-width: 780px; display: flex; gap: 10px; align-items: center">
+<label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask Ponder a question</label>
+<input id="ask" type="text" value="{{askVal}}" onChange="{{onAsk}}" onKeyDown="{{askKey}}" placeholder="Ask a question, or paste a problem from your homework…" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 1.5px solid #9AA8BC; font-size: 15px; color: #1B2433; background: #F9FAFC">
+<button onClick="{{sendAsk}}" aria-label="Send" style="width: 48px; height: 48px; border-radius: 12px; border: 0; background: {{accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg></button>
+</div>
+<span style="font-size: 12px; color: #4A5568">Don't share personal information like your address or phone number.</span>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#2457C5","#7A3FB0"]},"$preview":{"width":1280,"height":980}}'>
+var SUBJECTS = [
+  { id: "math", short: "Math", initial: "M", color: "#2457C5", unit: "Percents as Proportions", kicker: "Math 7 Accelerated · December · 7CC Unit 4" },
+  { id: "science", short: "Science", initial: "S", color: "#2F7D32", unit: "Photosynthesis", kicker: "Science 7 · NGSS · STEMScopes" },
+  { id: "history", short: "History", initial: "H", color: "#A3470A", unit: "China", kicker: "World History 7 · Quiz Jan 15 · Test Jan 29" },
+  { id: "ela", short: "English", initial: "E", color: "#7A3FB0", unit: "Argument writing", kicker: "English 7 · StudySync · Claim, evidence, reasoning" },
+  { id: "speech", short: "Debate", initial: "D", color: "#0F766E", unit: "Rebuttals", kicker: "Speech & Debate elective" }
+];
+
+var LESSONS = {
+  math: [
+    { level: 1, title: "Percent as a fraction", kind: "choice", q: "Warm-up. Percent means \"out of 100\", so 25% is 25 out of 100. What fraction is that the same as?", choices: ["1/2", "1/4", "1/5", "1/25"], answer: "1/4",
+      nudge: "Not quite. Think about money: how many quarters make a dollar?",
+      hints: ["Write it as a fraction first: 25/100.", "What number divides evenly into both 25 and 100?", "Divide the top and the bottom by 25. What's left?"],
+      ask: "Nice! How did you figure that out? Tell me in your own words.",
+      praise: "That's the key idea: a percent is just a fraction out of 100.",
+      bridge: "Follow-up: if 25% is the same as 1/4, how could that help you find 25% of a number without a calculator? Keep that in mind for the next one." },
+    { level: 1, title: "Percent of a number", kind: "number", prefix: "$", suffix: "", q: "A jacket costs $40 and it's 25% off. How many dollars do you save?", answer: 10,
+      nudge: "Check that. Should your savings be more or less than half of $40?",
+      hints: ["You just found that 25% is 1/4. So the discount is 1/4 of $40.", "Split $40 into 4 equal parts. How big is one part?", "What is 40 ÷ 4?"],
+      ask: "Right! Walk me through your steps.",
+      praise: "Using the fraction made that quick.",
+      bridge: "Now let's flip it. What if you know the part and the whole, but not the percent?" },
+    { level: 2, title: "Setting up a proportion", kind: "number", prefix: "", suffix: "%", q: "30 out of 120 students chose pizza for lunch. What percent is that?\nTry setting it up as a proportion: 30/120 = x/100.", answer: 25,
+      nudge: "Not yet. Is 30 a big or a small part of 120? How many 30s fit into 120?",
+      hints: ["Can you simplify 30/120 first? Look for a number that divides both.", "30/120 simplifies to 1/4. What number over 100 equals 1/4?", "If 1/4 = x/100, multiply both sides by 100."],
+      ask: "Yes! How did you set up and solve the proportion?",
+      praise: "Part over whole equals percent over 100. That's this whole unit in one line.",
+      bridge: "The last one is a test-style problem with an extra step. Ready?" },
+    { level: 3, title: "Percent change", kind: "number", prefix: "", suffix: "%", q: "A video game was $60. Now it costs $45. What percent discount is that?", answer: 25,
+      nudge: "Careful: a percent change compares the CHANGE to the ORIGINAL price. What's the change?",
+      hints: ["First: how many dollars cheaper is the game?", "It's $15 cheaper. Compare that to the original price: 15/60 = x/100.", "Simplify 15/60. Have you seen that fraction before today?"],
+      ask: "Exactly. Why do we divide by $60 and not by $45?",
+      praise: "Comparing the change to the original is what trips most people up on tests, and you got it.",
+      bridge: "That's the big idea of the unit. Let's look at your results." }
+  ],
+  science: [
+    { level: 1, title: "Where plant mass comes from", kind: "choice", q: "A huge oak tree grows from a tiny acorn. Where do you think most of the tree's mass (its weight) comes from?", choices: ["The soil", "Water", "The air (carbon dioxide)", "Sunlight"], answer: "The air (carbon dioxide)",
+      nudge: "Interesting guess! A clue to test it: when a tree grows in a pot, the soil in the pot barely gets lighter. What does that tell you?",
+      hints: ["Sunlight is energy, not matter, so it can't add weight.", "Wood is mostly made of carbon. Which choice contains carbon?", "Carbon dioxide is CO₂. Where would a plant find it?"],
+      ask: "Most adults get that one wrong! What made you pick it?",
+      praise: "Plants build their bodies out of carbon they pull from the air during photosynthesis.",
+      bridge: "Follow-up: if a plant takes carbon dioxide in, what do you think it gives back out?" },
+    { level: 2, title: "Inputs and outputs", kind: "choice", q: "In photosynthesis, a plant uses carbon dioxide, water and light energy to make sugar (glucose). What gas does it release?", choices: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], answer: "Oxygen",
+      nudge: "Think about atoms. CO₂ and H₂O go in. Sugar uses carbon, hydrogen and some oxygen. What could be left over?",
+      hints: ["What gas do animals, including you, need to breathe in?", "In an ecosystem, one living thing's waste gas is another's need.", "It's the gas that makes up about 21% of air."],
+      ask: "Correct. How does that connect to the animals in a food web?",
+      praise: "Photosynthesis is where the energy and oxygen in an ecosystem start.",
+      bridge: "Harder one next. Remember: plants also do cellular respiration, day and night." },
+    { level: 3, title: "Plant in the dark", kind: "choice", q: "A plant is sealed in a clear jar and kept in total darkness for 3 days. What happens to the oxygen in the jar?", choices: ["It goes up", "It goes down", "It stays the same"], answer: "It goes down",
+      nudge: "What does a plant need to do photosynthesis? Does it have that in the dark?",
+      hints: ["Without light, can photosynthesis happen?", "Cellular respiration keeps going in the dark. What gas does respiration use?", "Respiration uses oxygen and releases carbon dioxide."],
+      ask: "Yes! Try it as claim, evidence, reasoning: why does the oxygen go down?",
+      praise: "That's the claim-evidence-reasoning thinking your science class asks for.",
+      bridge: "Let's look at your results." }
+  ],
+  history: [
+    { level: 1, title: "Connecting north and south", kind: "choice", q: "Imagine you rule all of China. The north grows wheat, the south grows rice, and there are no trucks or trains. Which project would best help move food between them?", choices: ["A giant canal", "A taller Great Wall", "A new palace", "More horses"], answer: "A giant canal",
+      nudge: "Think about heavy grain. Is it easier to pull a full cart over hills, or float it on a boat?",
+      hints: ["China's big rivers mostly run east to west, but food needed to go north and south.", "Boats can carry far more weight than carts.", "What could link two rivers together?"],
+      ask: "That's the Grand Canal, finished under the Sui dynasty! Why do you think it mattered so much?",
+      praise: "Linking north and south helped trade grow and helped one government hold the country together.",
+      bridge: "Holding a huge country together also takes good officials. How should an emperor choose them?" },
+    { level: 2, title: "Civil service exams", kind: "choice", q: "In the Tang and Song dynasties, many officials had to pass hard exams. Why might an emperor choose officials this way instead of by family?", choices: ["To pick people for their skill and knowledge", "So rich families kept all the power", "Because the exams were quick and easy", "So officials never had to read"], answer: "To pick people for their skill and knowledge",
+      nudge: "What did the exams test? Would an emperor want officials who know things, or just ones with famous parents?",
+      hints: ["The exams tested Confucian writings and ideas about government.", "If any talented person could pass, who would fill the government?", "This is called a merit system. What does \"merit\" mean?"],
+      ask: "Yes. Can you think of a job today where people take a test to get hired?",
+      praise: "That's the civil service exam system, one of the big ideas in the China unit.",
+      bridge: "Last one: Song China invented a lot. Which invention changed how ideas spread?" },
+    { level: 3, title: "Inventions and ideas", kind: "choice", q: "Which Song dynasty invention did the most to help ideas and books reach more people?", choices: ["Movable type printing", "Gunpowder", "The magnetic compass", "Paper money"], answer: "Movable type printing",
+      nudge: "All of those were important! Which one is about making copies of writing?",
+      hints: ["Before printing, every book had to be copied by hand.", "Which invention moves words, not armies, ships or money?", "Bi Sheng made separate clay characters that could be rearranged."],
+      ask: "Correct. Why would cheaper books change a society?",
+      praise: "Cheaper books meant more people could study, including for those civil service exams. See how the ideas connect?",
+      bridge: "Let's look at your results. Your China quiz is Jan 15." }
+  ],
+  ela: [
+    { level: 1, title: "Fact or claim", kind: "choice", q: "In an argument, a claim is something people could disagree about. Which sentence is a claim?", choices: ["The Outsiders is set in Oklahoma.", "The Outsiders has twelve chapters.", "Ponyboy changes more than any other character in The Outsiders."], answer: "Ponyboy changes more than any other character in The Outsiders.",
+      nudge: "Ask yourself: could two readers argue about this, or could you just look it up?",
+      hints: ["A fact can be checked. A claim has to be proven with evidence.", "Two of these you could check by opening the book.", "Which one would you need to explain and defend?"],
+      ask: "Exactly. In your own words, what's the difference between a fact and a claim?",
+      praise: "Strong essays start with a claim worth arguing about.",
+      bridge: "A claim needs evidence. Let's practice choosing strong evidence." },
+    { level: 2, title: "Strong evidence", kind: "choice", q: "Claim: \"School should start later for middle schoolers.\" Which is the strongest evidence?", choices: ["I'm always tired in first period.", "A lot of kids say they feel sleepy.", "Sleep research finds teens tend to fall asleep later and need 8 to 10 hours of sleep."], answer: "Sleep research finds teens tend to fall asleep later and need 8 to 10 hours of sleep.",
+      nudge: "Which one would convince someone who doesn't already agree with you?",
+      hints: ["Is one person's feeling enough to prove something about everyone?", "Strong evidence often comes from research, data or a text.", "Which choice could you cite a source for?"],
+      ask: "Yes. Why is that stronger than the other two?",
+      praise: "Specific evidence from a source beats a personal opinion.",
+      bridge: "Evidence alone isn't enough. You have to explain how it proves the claim. That's reasoning." },
+    { level: 3, title: "Reasoning", kind: "choice", q: "Which sentence best explains how the sleep evidence supports the claim?", choices: ["Sleep is important.", "If teens fall asleep later but still need 8 to 10 hours, an early start cuts their sleep short, so a later start would help them learn.", "Many schools start at 8:00."], answer: "If teens fall asleep later but still need 8 to 10 hours, an early start cuts their sleep short, so a later start would help them learn.",
+      nudge: "Good reasoning links the evidence back to the claim with words like \"so\" or \"because\". Which choice does that?",
+      hints: ["Reasoning answers the question: so what?", "Look for the choice that mentions the sleep facts AND school start times.", "Which sentence has a \"so\" chain in it?"],
+      ask: "Now try it yourself: write one reasoning sentence for a different claim.",
+      praise: "That's claim, evidence, reasoning. And you wrote it, not me.",
+      bridge: "Let's look at your results." }
+  ],
+  speech: [
+    { level: 1, title: "Starting a rebuttal", kind: "choice", q: "Your opponent says: \"Homework should be banned because it stresses students out.\" What should a strong rebuttal do first?", choices: ["Say their idea is silly", "Restate their point fairly", "Change the subject to a stronger topic"], answer: "Restate their point fairly",
+      nudge: "Imagine you're the judge. Which choice shows you actually listened?",
+      hints: ["Judges reward respect and clear thinking.", "If you get their point wrong, your rebuttal misses the target.", "Try starting with: \"My opponent argues that…\""],
+      ask: "Right. Why does restating their point help you win?",
+      praise: "Showing you understand the other side makes your answer more convincing.",
+      bridge: "Next, let's find the weak spot in their argument." },
+    { level: 2, title: "Finding the gap", kind: "choice", q: "Which question best exposes a gap in their argument?", choices: ["Do you even like school?", "Is homework the main cause of stress, or could other things cause it too?", "Why are you talking so fast?"], answer: "Is homework the main cause of stress, or could other things cause it too?",
+      nudge: "A good question tests the reasoning, not the person. Which choice does that?",
+      hints: ["Their argument goes: homework, then stress, then ban it. Which link is weakest?", "Could something else also cause stress?", "Look for the question about cause."],
+      ask: "Great. How would you answer that question if you were on their side?",
+      praise: "Thinking from both sides is how you prepare for a debate, or a mock trial.",
+      bridge: "Let's look at your results." }
+  ]
+};
+
+var LETTERS = ["A", "B", "C", "D"];
+var RANKS = [
+  { min: 0, name: "Curious Mind" },
+  { min: 50, name: "Explorer" },
+  { min: 120, name: "Thinker" },
+  { min: 200, name: "Scholar" },
+  { min: 300, name: "Philosopher" }
+];
+var BADGES = {
+  first: { name: "First Lesson", why: "finished a whole lesson" },
+  nohint: { name: "No-Hint Hero", why: "solved a Level 3 question on the first try with no hints" },
+  streak: { name: "Hot Streak", why: "3 in a row with no hints" },
+  allround: { name: "All-Rounder", why: "finished lessons in 3 different subjects" }
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lessonId: null, idx: 0, phase: "welcome", picked: null, numVal: "", why: "", hints: 0, wrongs: 0, msgs: [], results: [], askVal: "", points: 0, streak: 0, lessonPts: 0, badges: [], newBadges: [], done: [] };
+  }
+
+  subject(id) { return SUBJECTS.filter(function (s) { return s.id === id; })[0]; }
+
+  qMsg(step, i, total) {
+    return { who: "tutor", kind: "question", label: "Question " + (i + 1) + " of " + total + " · Level " + step.level, text: step.q };
+  }
+
+  start(id) {
+    var steps = LESSONS[id];
+    var sub = this.subject(id);
+    this.setState({
+      lessonId: id, idx: 0, phase: "ask", picked: null, numVal: "", why: "", hints: 0, wrongs: 0, results: [], lessonPts: 0, newBadges: [],
+      msgs: [
+        { who: "tutor", kind: "plain", text: "Let's work on " + sub.unit + ". I'll ask one question at a time. Pick or type your answer, and tell me why you think so. Stuck? Ask for a hint." },
+        this.qMsg(steps[0], 0, steps.length)
+      ]
+    });
+  }
+
+  push(list) { this.setState({ msgs: this.state.msgs.concat(list) }); }
+
+  answerText(step) {
+    var s = this.state;
+    if (step.kind === "choice") return s.picked;
+    return (step.prefix || "") + s.numVal.trim() + (step.suffix || "");
+  }
+
+  isRight(step) {
+    var s = this.state;
+    if (step.kind === "choice") return s.picked === step.answer;
+    var n = parseFloat(String(s.numVal).replace(/[^0-9.\-]/g, ""));
+    return !isNaN(n) && Math.abs(n - step.answer) < 0.001;
+  }
+
+  check() {
+    var s = this.state;
+    var step = LESSONS[s.lessonId][s.idx];
+    var empty = step.kind === "choice" ? !s.picked : !String(s.numVal).trim();
+    if (empty) { this.push([{ who: "tutor", kind: "plain", text: "Take a guess first. Even a wrong answer helps us see your thinking!" }]); return; }
+    var mine = this.answerText(step) + (s.why.trim() ? "\nWhy: " + s.why.trim() : "");
+    if (this.isRight(step)) {
+      if (s.why.trim()) {
+        this.finishStep([{ who: "me", text: mine }]);
+      } else {
+        this.setState({ phase: "explain", msgs: s.msgs.concat([{ who: "me", text: mine }, { who: "tutor", kind: "plain", text: step.ask }]) });
+      }
+    } else {
+      this.setState({ wrongs: s.wrongs + 1, streak: 0, picked: null, numVal: "", msgs: s.msgs.concat([{ who: "me", text: mine }, { who: "tutor", kind: "nudge", label: "Think about it", text: step.nudge }]) });
+    }
+  }
+
+  finishStep(extra) {
+    var s = this.state;
+    var step = LESSONS[s.lessonId][s.idx];
+    var stars = Math.max(1, 3 - s.hints - (s.wrongs > 0 ? 1 : 0));
+    var res = s.results.concat([{ level: step.level, title: step.title, stars: stars }]);
+    var clean = s.wrongs === 0 && s.hints === 0;
+    var parts = ["Correct +10"];
+    var pts = 10;
+    if (s.wrongs === 0) { pts += 5; parts.push("First try +5"); }
+    if (s.hints === 0) { pts += 5; parts.push("No hints +5"); }
+    pts += 5; parts.push("Explained your thinking +5");
+    var streak = clean ? s.streak + 1 : 0;
+    if (streak > 0 && streak % 3 === 0) { pts += 10; parts.push(streak + " in a row! +10"); }
+    var badges = s.badges.slice();
+    var newB = s.newBadges.slice();
+    function award(key) { if (badges.indexOf(key) < 0) { badges.push(key); newB.push(key); } }
+    if (clean && step.level === 3) award("nohint");
+    if (streak >= 3) award("streak");
+    var head = clean ? "Nice work!" : (s.hints > 0 ? "You got there! Hints are there to help, and they're always OK to use." : "You got there by sticking with it!");
+    this.setState({
+      phase: "reflect", results: res, why: "", points: s.points + pts, lessonPts: s.lessonPts + pts, streak: streak, badges: badges, newBadges: newB,
+      msgs: s.msgs.concat(extra).concat([
+        { who: "tutor", kind: "points", label: "+" + pts + " points", text: head + "\n" + parts.join(" · ") },
+        { who: "tutor", kind: "plain", text: step.praise },
+        { who: "tutor", kind: "followup", label: "Follow-up", text: step.bridge }
+      ])
+    });
+  }
+
+  sendWhy() {
+    var s = this.state;
+    if (!s.why.trim()) { this.push([{ who: "tutor", kind: "plain", text: "Try writing even one sentence. There's no wrong way to explain your thinking." }]); return; }
+    this.finishStep([{ who: "me", text: s.why.trim() }]);
+  }
+
+  hint() {
+    var s = this.state;
+    var step = LESSONS[s.lessonId][s.idx];
+    if (s.hints >= step.hints.length) return;
+    this.setState({ hints: s.hints + 1, msgs: s.msgs.concat([{ who: "tutor", kind: "hint", label: "Hint " + (s.hints + 1) + " of " + step.hints.length, text: step.hints[s.hints] }]) });
+  }
+
+  next() {
+    var s = this.state;
+    var steps = LESSONS[s.lessonId];
+    if (s.idx + 1 >= steps.length) {
+      var badges = s.badges.slice();
+      var newB = s.newBadges.slice();
+      var done = s.done.indexOf(s.lessonId) < 0 ? s.done.concat([s.lessonId]) : s.done;
+      function award(key) { if (badges.indexOf(key) < 0) { badges.push(key); newB.push(key); } }
+      award("first");
+      if (done.length >= 3) award("allround");
+      this.setState({ phase: "results", badges: badges, newBadges: newB, done: done });
+      return;
+    }
+    var i = s.idx + 1;
+    this.setState({ idx: i, phase: "ask", picked: null, numVal: "", why: "", hints: 0, wrongs: 0, msgs: s.msgs.concat([this.qMsg(steps[i], i, steps.length)]) });
+  }
+
+  sendAsk() {
+    var s = this.state;
+    var t = s.askVal.trim();
+    if (!t) return;
+    this.setState({ askVal: "", msgs: s.msgs.concat([
+      { who: "me", text: t },
+      { who: "tutor", kind: "plain", text: "Good question! Before I help: what do you already know about it? Tell me one thing you're sure of, and one thing that's confusing you." }
+    ]) });
+  }
+
+  styleMsg(m) {
+    var tutor = m.who === "tutor";
+    var o = { text: m.text, isTutor: tutor, justify: tutor ? "flex-start" : "flex-end", hasLabel: !!m.label, label: m.label || "", labelColor: "#0F5F58",
+      bg: "#FFFFFF", fg: "#1B2433", border: "#DCE3EE", radius: tutor ? "4px 18px 18px 18px" : "18px 4px 18px 18px" };
+    if (!tutor) { o.bg = "#1B2433"; o.fg = "#FFFFFF"; o.border = "#1B2433"; }
+    if (m.kind === "hint") { o.bg = "#FFF8EB"; o.border = "#F0C36B"; o.labelColor = "#7A4B0C"; }
+    if (m.kind === "nudge") { o.bg = "#F3F0FF"; o.border = "#CFC6F5"; o.labelColor = "#4C3A9E"; }
+    if (m.kind === "points") { o.bg = "#FFF8E1"; o.border = "#E8C547"; o.labelColor = "#5C4300"; }
+    if (m.kind === "followup") { o.bg = "#E6F4F2"; o.border = "#A7D7D0"; }
+    if (m.kind === "question") { o.labelColor = "#3B4658"; }
+    return o;
+  }
+
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var accent = this.props.accent ?? "#0F766E";
+    var steps = s.lessonId ? LESSONS[s.lessonId] : [];
+    var step = steps[s.idx];
+    var sub = s.lessonId ? this.subject(s.lessonId) : null;
+
+    var subjects = SUBJECTS.map(function (x) {
+      var on = x.id === s.lessonId;
+      return Object.assign({}, x, { start: function () { self.start(x.id); }, navBg: on ? "#EEF3FA" : "#FFFFFF", navBorder: on ? x.color : "transparent" });
+    });
+
+    var dots = steps.map(function (st, i) {
+      var done = i < s.results.length;
+      var cur = i === s.idx && s.phase !== "results";
+      return { label: String(st.level), bg: done ? accent : (cur ? "#FFFFFF" : "#EEF1F6"), fg: done ? "#FFFFFF" : "#1B2433", border: cur ? accent : (done ? accent : "#DCE3EE") };
+    });
+
+    var choices = step && step.kind === "choice" ? step.choices.map(function (c, i) {
+      var on = s.picked === c;
+      return { letter: LETTERS[i], text: c, checked: on ? "true" : "false", pick: function () { self.setState({ picked: c }); },
+        bg: on ? "#E6F4F2" : "#FFFFFF", border: on ? accent : "#C9D3E1", ring: on ? accent : "#9AA8BC", dot: on ? accent : "transparent" };
+    }) : [];
+
+    var results = s.results.map(function (r) {
+      return { level: r.level, title: r.title, stars: "★★★".slice(0, r.stars) + "☆☆☆".slice(0, 3 - r.stars), aria: r.stars + " out of 3 stars" };
+    });
+    var total = s.results.reduce(function (a, r) { return a + r.stars; }, 0);
+    var weak = s.results.filter(function (r) { return r.stars < 3; }).map(function (r) { return r.title; });
+    var hintsLeft = step ? step.hints.length - s.hints : 0;
+    var rank = RANKS[0], nextRank = null;
+    RANKS.forEach(function (r, i) { if (s.points >= r.min) { rank = r; nextRank = RANKS[i + 1] || null; } });
+    var rankPct = nextRank ? Math.round(100 * (s.points - rank.min) / (nextRank.min - rank.min)) : 100;
+
+    return {
+      accent: accent,
+      subjects: subjects,
+      points: s.points,
+      streak: s.streak,
+      lessonPts: s.lessonPts,
+      rankName: rank.name,
+      rankPct: rankPct,
+      rankNext: nextRank ? (nextRank.min - s.points) + " points to " + nextRank.name : "Top rank reached!",
+      badges: s.badges.map(function (k) { return BADGES[k]; }),
+      newBadges: s.newBadges.map(function (k) { return BADGES[k]; }),
+      hasNewBadges: s.newBadges.length > 0,
+      inLesson: !!s.lessonId,
+      headerKicker: sub ? sub.kicker : "7th grade · Ralston Middle School",
+      headerTitle: sub ? sub.short + ": " + sub.unit : "Tutor me",
+      dots: dots,
+      showWelcome: !s.lessonId,
+      msgs: s.msgs.map(function (m) { return self.styleMsg(m); }),
+      showCard: s.phase === "ask",
+      isChoice: !!step && step.kind === "choice",
+      isNumber: !!step && step.kind === "number",
+      choices: choices,
+      prefix: step && step.prefix ? step.prefix : "",
+      suffix: step && step.suffix ? step.suffix : "",
+      numVal: s.numVal,
+      onNum: function (e) { self.setState({ numVal: e.target.value }); },
+      why: s.why,
+      onWhy: function (e) { self.setState({ why: e.target.value }); },
+      check: function () { self.check(); },
+      hint: function () { self.hint(); },
+      noHints: hintsLeft <= 0,
+      hintsLeftText: hintsLeft > 0 ? hintsLeft + " hints available" : "No hints left. Give it your best try!",
+      showExplain: s.phase === "explain",
+      sendWhy: function () { self.sendWhy(); },
+      showNext: s.phase === "reflect",
+      nextLabel: s.idx + 1 >= steps.length ? "See my results" : "Next question (Level " + (steps[s.idx + 1] ? steps[s.idx + 1].level : "") + ")",
+      next: function () { self.next(); },
+      showResults: s.phase === "results",
+      results: results,
+      starTotal: total + " of " + (s.results.length * 3) + " stars",
+      reviewText: weak.length ? "Review before your test: " + weak.join(", ") + ". Fewer hints next time means more stars." : "Perfect run, no hints needed. Try another subject, or practice again to lock it in.",
+      restart: function () { self.start(s.lessonId); },
+      goHome: function () { self.setState({ lessonId: null, phase: "welcome", msgs: [], results: [], idx: 0 }); },
+      askVal: s.askVal,
+      onAsk: function (e) { self.setState({ askVal: e.target.value }); },
+      askKey: function (e) { if (e.key === "Enter") self.sendAsk(); },
+      sendAsk: function () { self.sendAsk(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

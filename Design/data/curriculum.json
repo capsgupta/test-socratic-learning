@@ -1,0 +1,247 @@
+{
+  "schoolYear": "2026-2027",
+  "grade": 7,
+  "school": "Ralston Middle School (example data from uploaded syllabus documents)",
+  "subjects": [
+    {
+      "id": "math",
+      "short": "Math",
+      "initial": "M",
+      "color": "#2457C5",
+      "unit": "Percents as Proportions",
+      "kicker": "Math 7 Accelerated · December · 7CC Unit 4",
+      "name": "Math 7 Accelerated",
+      "teacherDoc": "2026-2027 7AS Curriculum Map",
+      "units": [
+        {
+          "title": "2D Geometry (polygons, angle properties, triangles, circles, transformations, congruence)",
+          "source": "7CC Unit 7 / 7AS Unit 1",
+          "when": "Aug - early Oct"
+        },
+        {
+          "title": "Scale Drawings, Dilation, Similarity",
+          "source": "7AS Unit 2",
+          "when": "Oct"
+        },
+        {
+          "title": "Proportional Reasoning",
+          "source": "7CC Unit 2",
+          "when": "Nov"
+        },
+        {
+          "title": "Percents as Proportions",
+          "source": "7CC Unit 4",
+          "when": "Dec",
+          "current": true
+        },
+        {
+          "title": "Circles & Sampling/Probability",
+          "source": "7CC Unit 3; 6AS Unit 8 Subunit 3 (7CC Unit 8)",
+          "when": "Jan"
+        },
+        {
+          "title": "Integers (mini-unit)",
+          "source": "7CC Unit 5",
+          "when": "Jan"
+        },
+        {
+          "title": "Equations & Inequalities",
+          "source": "7AS Unit 3",
+          "when": "Feb/Mar"
+        },
+        {
+          "title": "Linear Relationships & Systems of Linear Equations",
+          "source": "7AS Unit 4",
+          "when": "Mar/Apr"
+        },
+        {
+          "title": "Pythagorean Theorem & Irrational Numbers; Functions",
+          "source": "as time permits",
+          "when": "Apr-Jun"
+        }
+      ],
+      "notes": "In 2027-2028, 7AS follows the adopted Amplify Desmos Accelerated 7th grade curriculum in its intended order."
+    },
+    {
+      "id": "science",
+      "short": "Science",
+      "initial": "S",
+      "color": "#2F7D32",
+      "unit": "Photosynthesis",
+      "kicker": "Science 7 · NGSS · STEMScopes",
+      "name": "Science 7",
+      "teacherDoc": "Ms. Wald course syllabus (CA NGSS, STEMScopes)",
+      "units": [
+        {
+          "title": "Ecosystems and food webs"
+        },
+        {
+          "title": "Human impact on the environment"
+        },
+        {
+          "title": "Earth and geoscience processes"
+        },
+        {
+          "title": "Structure of matter"
+        },
+        {
+          "title": "Molecular changes"
+        },
+        {
+          "title": "Chemical reactions"
+        },
+        {
+          "title": "Plate tectonics"
+        },
+        {
+          "title": "Types of energy"
+        },
+        {
+          "title": "Photosynthesis"
+        }
+      ],
+      "allYearSkills": [
+        "Claim-evidence-reasoning (CER) writing",
+        "Scientific illustrations",
+        "Lab safety and lab skills",
+        "Engineering design and practices",
+        "Microscopes",
+        "Graphing"
+      ],
+      "tests": [],
+      "notes": "No test dates in the syllabus. Teacher or parent adds them in the app."
+    },
+    {
+      "id": "history",
+      "short": "History",
+      "initial": "H",
+      "color": "#A3470A",
+      "unit": "China",
+      "kicker": "World History 7 · Quiz Jan 15 · Test Jan 29",
+      "name": "World History 7",
+      "teacherDoc": "History test dates",
+      "notes": "Packets are due on test days. Dates are subject to change.",
+      "units": [
+        {
+          "title": "Fall of Rome",
+          "quiz": "2026-08-28",
+          "test": "2026-09-11"
+        },
+        {
+          "title": "Western Europe",
+          "quiz": "2026-09-25",
+          "test": "2026-10-09"
+        },
+        {
+          "title": "Arabia and Beyond",
+          "quiz": "2026-10-23",
+          "test": "2026-11-06"
+        },
+        {
+          "title": "Early Africa",
+          "quiz": "2026-11-20",
+          "test": "2026-12-11"
+        },
+        {
+          "title": "China",
+          "quiz": "2027-01-15",
+          "test": "2027-01-29",
+          "current": true
+        },
+        {
+          "title": "Early Japan",
+          "quiz": "2027-02-12",
+          "test": "2027-03-05"
+        },
+        {
+          "title": "Early Latin America",
+          "quiz": "2027-03-19",
+          "test": "2027-04-02"
+        },
+        {
+          "title": "The Early Modern Era",
+          "quiz": null,
+          "test": null,
+          "note": "Project unit"
+        },
+        {
+          "title": "Early Globalization",
+          "quiz": "2027-05-14",
+          "test": "2027-05-28"
+        }
+      ]
+    },
+    {
+      "id": "ela",
+      "short": "English",
+      "initial": "E",
+      "color": "#7A3FB0",
+      "unit": "Argument writing",
+      "kicker": "English 7 · StudySync · Claim, evidence, reasoning",
+      "name": "English 7",
+      "teacherDoc": "Mrs. Tofigh syllabus (StudySync)",
+      "units": [
+        {
+          "title": "Realistic Fiction"
+        },
+        {
+          "title": "The Giver (core text)"
+        },
+        {
+          "title": "The Outsiders (core text)"
+        },
+        {
+          "title": "Romeo and Juliet (core text)"
+        },
+        {
+          "title": "Short Stories"
+        },
+        {
+          "title": "Poetry"
+        },
+        {
+          "title": "Narrative Writing"
+        },
+        {
+          "title": "Argumentative Writing"
+        },
+        {
+          "title": "Informational/Explanatory Writing"
+        },
+        {
+          "title": "Oral Presentations"
+        }
+      ],
+      "policy": "The class does NOT permit AI-generated writing without the teacher's explicit permission. The tutor must never draft, rewrite or complete student writing; it only asks questions and comments on the student's own sentences.",
+      "notes": "Topics not necessarily in order."
+    },
+    {
+      "id": "speech",
+      "short": "Debate",
+      "initial": "D",
+      "color": "#0F766E",
+      "unit": "Rebuttals",
+      "kicker": "Speech & Debate elective",
+      "name": "Speech & Debate",
+      "teacherDoc": "Mrs. Chaidez digital syllabus",
+      "units": [
+        {
+          "title": "Writing and structuring a speech"
+        },
+        {
+          "title": "Speech delivery"
+        },
+        {
+          "title": "Debate and rebuttals"
+        },
+        {
+          "title": "Research presentations"
+        },
+        {
+          "title": "Mock trial and courtroom roles"
+        }
+      ],
+      "policy": "Plagiarism, including sharing answers, earns a zero. The tutor coaches; it does not write speeches."
+    }
+  ]
+}
