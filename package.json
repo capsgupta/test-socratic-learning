@@ -1,0 +1,38 @@
+{
+  "name": "ponder",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "lessons": "tsx scripts/build-lessons.ts",
+    "dev": "npm run lessons && vite",
+    "build": "npm run lessons && tsc -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "npm run lessons && tsc -p .",
+    "lint": "eslint .",
+    "test": "npm run lessons && vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/lexend": "^5.3.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
